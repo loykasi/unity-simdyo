@@ -34,8 +34,12 @@ public class CircleTool : BaseTool
         {
             _onMouseMove = false;
 
-            Vector2 mousePosition = Utils.ToWorldPositon(InputManager.Instance.MousePosition);;
-            ObjectManager.Instance.AddCircle(_startPosition, Vector3Utils.GetGridPosition(mousePosition));
+            Vector2 mousePosition = Utils.ToWorldPositon(InputManager.Instance.MousePosition);
+            Vector3 endPosition = Vector3Utils.GetGridPosition(mousePosition);
+            if (ObjectManager.CanCreateCircle(_startPosition, endPosition))
+            {
+                ObjectManager.Instance.AddCircle(_startPosition, endPosition);   
+            }
             ShapePreview.Instance.StopCirclePreview();
         }
     }

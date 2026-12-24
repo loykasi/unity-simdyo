@@ -10,11 +10,11 @@ public class InteractionMove
     private readonly float[] _asixPoints = new float[3];
     private readonly List<Vector3> _startPositions = new();
 
-    private EntityGroup _selectionGroup => ObjectManager.Instance.SelectionGroup;
+    private EntityGroup SelectionGroup => ObjectManager.Instance.SelectionGroup;
 
     public void Begin()
     {
-        if (_selectionGroup.Count == 0)
+        if (SelectionGroup.Count == 0)
         {
             return;
         }
@@ -32,7 +32,7 @@ public class InteractionMove
     {
         _onMovingObject = false;
 
-        foreach (SceneEntity entity in _selectionGroup.Entities)
+        foreach (SceneEntity entity in SelectionGroup.Entities)
         {
             if (entity is TracerEntity tracerEntity)
             {
@@ -52,7 +52,7 @@ public class InteractionMove
                 _mouseStartPosition = Utils.ToWorldPositon(value);
 
                 _startPositions.Clear();
-                foreach (var entity in _selectionGroup.Entities)
+                foreach (var entity in SelectionGroup.Entities)
                 {
                     _startPositions.Add(entity.Position);
                 }
@@ -64,20 +64,20 @@ public class InteractionMove
 
     private void ApplyMovementWithSnapping(Vector3 mousePosition)
     {
-        Vector3 center = _selectionGroup.Bounds.center;
-        Vector3 extents = _selectionGroup.Bounds.extents;
+        Vector3 center = SelectionGroup.Bounds.center;
+        Vector3 extents = SelectionGroup.Bounds.extents;
 
         Vector3 mouseOffset = Utils.ToWorldPositon(mousePosition) - _mouseStartPosition;
 
         float snappedX = GetSnappedOffset(mouseOffset, center, extents.x, isYAsis: false);
         float snappedY = GetSnappedOffset(mouseOffset, center, extents.y, isYAsis: true);
 
-        for (int i = 0; i < _selectionGroup.Entities.Count; i++)
+        for (int i = 0; i < SelectionGroup.Entities.Count; i++)
         {
-            var entity = _selectionGroup.Entities[i];
+            var entity = SelectionGroup.Entities[i];
             entity.Position = _startPositions[i] + new Vector3(snappedX, snappedY, 0);      
         }
-        _selectionGroup.Update();
+        SelectionGroup.Update();
     }
 
     private float GetSnappedOffset(Vector3 mouseOffset, Vector3 center, float extent, bool isYAsis)

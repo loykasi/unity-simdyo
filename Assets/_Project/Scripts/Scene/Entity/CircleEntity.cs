@@ -14,8 +14,6 @@ public class CircleEntity : MeshEntity
     public override Bounds Bounds => _bounds;
     private Bounds _bounds = new();
 
-    [SerializeField] private CircleCollider2D _interactionCircle;
-
     private CircleState _circleState;
     private readonly int _radiusProperty = Shader.PropertyToID("_Radius");
 
@@ -29,7 +27,6 @@ public class CircleEntity : MeshEntity
         meshWrapper.AssignTo(MeshFilter);
 
         Material.SetFloat(_radiusProperty, Radius);
-        _interactionCircle.radius = Radius;
         _collider.SetRadius(Radius);
 
         _bounds.center = Position;
@@ -56,7 +53,6 @@ public class CircleEntity : MeshEntity
         Mesh.Update();
 
         Material.SetFloat(_radiusProperty, Radius);
-        _interactionCircle.radius = Radius;
         _collider.SetRadius(Radius);
 
         _bounds.center = Position;

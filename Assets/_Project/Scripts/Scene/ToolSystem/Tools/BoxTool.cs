@@ -34,8 +34,12 @@ public class BoxTool : BaseTool
         {
             _onMouseMove = false;
 
-            Vector2 mousePosition = Utils.ToWorldPositon(InputManager.Instance.MousePosition);;
-            ObjectManager.Instance.AddBox(_startPosition, Vector3Utils.GetGridPosition(mousePosition));
+            Vector2 mousePosition = Utils.ToWorldPositon(InputManager.Instance.MousePosition);
+            Vector3 endPosition = Vector3Utils.GetGridPosition(mousePosition);
+            if (ObjectManager.CanCreateBox(_startPosition, endPosition))
+            {
+                ObjectManager.Instance.AddBox(_startPosition, endPosition);   
+            }
             ShapePreview.Instance.StopBoxPreview();
         }
     }

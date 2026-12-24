@@ -67,7 +67,12 @@ public class PolygonTool : BaseTool
                 _points.Add(point);
             }
 
-            ObjectManager.Instance.AddPolygon(_points);
+            if (ObjectManager.CanCreatePolygon(_points))
+            {
+                ObjectManager.Instance.AddPolygon(_points);
+                KDebug.Log("Add");
+            }
+
             _points.Clear();
         }
     }

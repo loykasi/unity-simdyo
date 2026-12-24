@@ -1,11 +1,12 @@
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
 public class UIResizeHandle : MonoBehaviour, IBeginDragHandler, IDragHandler
 {
     public BoundsHandleDirection Direction;
-
     [SerializeField] private UIResizeBounds _resizeBounds;
+    [SerializeField] private RectTransform _rectTransform;
 
     public void OnBeginDrag(PointerEventData eventData)
     {

@@ -1,28 +1,34 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class UIManager : Singleton<UIManager>
 {
+    [Header("References")]
     public UIContextMenu EntityContextMenu;
+    public UITool UITool;
 
-    private readonly Dictionary<Type, object> _services = new();
+    [Header("Helpers")]
+    [SerializeField] private Transform[] raycastIgnoredObjects;
 
-    public void Register(object service)
+    private readonly List<RaycastResult> _raycastResults = new();
+    private readonly PointerEventData _pointerData = new(EventSystem.current);
+
+    public bool IsOverUI()
     {
-        Type type = service.GetType();
-        if (!_services.ContainsKey(type))
+        _pointerData.position = InputManager.Instance.MousePosition;
+        EventSystem.current.RaycastAll(_pointerData, _raycastResults);
+        for (int i = _raycastResults.Count - 1; i >= 0; i--)
         {
-            _services.Add(type, service);
-            KDebug.Log($"[UIManager] Register {type}");
+            foreach (Transform ignoredObject in raycastIgnoredObjects)
+            {
+                if (_raycastResults[i].gameObject.transform.IsChildOf(ignoredObject))
+                {
+                    _raycastResults.RemoveAt(i);
+                }
+            }
         }
-    }
-
-    public T Get<T>() where T : class
-    {
-        if (_services.TryGetValue(typeof(T), out object service))
-        {
-            return (T) service;
-        }
-        return null;
+        return _raycastResults.Count > 0;
     }
 }

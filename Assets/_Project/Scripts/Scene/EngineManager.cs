@@ -11,7 +11,6 @@ public class EngineManager : Singleton<EngineManager>
     public float SmoothFactor;
 
     [Header("References")]
-    [SerializeField] private GameObject _sceneCameraArea;
     [SerializeField] private GameObject _editorCanvas;
     [SerializeField] private RectTransform _referenceCanvas;
     public float CanvasScale => _referenceCanvas.localScale.x;
@@ -52,7 +51,6 @@ public class EngineManager : Singleton<EngineManager>
         bool isRunning = state == SceneState.Running;
 
         _editorCanvas.SetActive(!isRunning);
-        _sceneCameraArea.SetActive(!isRunning);
         _playModeCanvas.SetActive(isRunning);
 
         switch (state)

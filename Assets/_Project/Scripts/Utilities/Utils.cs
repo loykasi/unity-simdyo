@@ -65,7 +65,7 @@ public static class Utils
 
     public static Vector3 ToWorldPositon(Vector2 mousePosition)
     {
-        Camera camera = CameraManager.Instance.EditorCamera;
+        Camera camera = CameraManager.Instance.Current;
         Vector3 worldPoint = camera.ScreenToWorldPoint(mousePosition);
         worldPoint.z = 0;
         return worldPoint;

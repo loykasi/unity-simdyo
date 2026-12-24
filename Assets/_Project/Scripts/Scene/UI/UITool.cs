@@ -1,8 +1,11 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public class UIToolManager : MonoBehaviour
+public class UITool : MonoBehaviour
 {
+    [Header("Selection")]
+    public RectTransform _selectionAreaRect;
+
     [Header("Rotate Tool")]
     public RectTransform _visualization;
     public Material _rotationMaterial;
@@ -10,9 +13,5 @@ public class UIToolManager : MonoBehaviour
 
     [Header("Resize Tool")]
     public RectTransform ResizeBound;
-
-    private void Awake()
-    {
-        UIManager.Instance.Register(this);
-    }
+    public RectTransform[] ResizeHandles;
 }

@@ -10,15 +10,11 @@ public class ResizeTool : BaseTool
     private readonly ResizePolygon _polygonHandler = new();
 
     private IResize _handler;
-    private UIToolManager _uiToolManager;
+    private UITool UITool => UIManager.Instance.UITool;
     private EntityGroup SelectionGroup => ObjectManager.Instance.SelectionGroup;
 
     public override void Enable()
     {
-        if (_uiToolManager == null)
-        {
-            _uiToolManager = UIManager.Instance.Get<UIToolManager>();
-        }
 
         if (SelectionGroup.Count == 1)
         {
@@ -35,15 +31,27 @@ public class ResizeTool : BaseTool
         ObjectManager.Instance.OnObjectSelected -= OnObjectSelected;
         ObjectManager.Instance.OnObjectDeselected -= OnObjectDeselected;
 
-        if (_uiToolManager)
+        if (UITool)
         {
-            _uiToolManager.ResizeBound.gameObject.SetActive(false);
+            UITool.ResizeBound.gameObject.SetActive(false);
         }
     }
 
     public override void OnUpdate()
     {
         _handler?.UpdateBound();
+    }
+
+    public override bool OnPointerLeftDown(Vector2 position)
+    {
+        foreach (RectTransform handle in UITool.ResizeHandles)
+        {
+            if (RectTransformUtility.RectangleContainsScreenPoint(handle, position))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void ShowResizeUI(SceneEntity entity)
@@ -69,12 +77,12 @@ public class ResizeTool : BaseTool
             return;
         }
 
-        _handler.Init(entity, _uiToolManager.ResizeBound);
+        _handler.Init(entity, UITool.ResizeBound);
 
-        if (_uiToolManager)
+        if (UITool)
         {
-            _uiToolManager.ResizeBound.rotation = Quaternion.identity;
-            _uiToolManager.ResizeBound.gameObject.SetActive(true);
+            UITool.ResizeBound.rotation = Quaternion.identity;
+            UITool.ResizeBound.gameObject.SetActive(true);
         }
 
         KDebug.Log($"[Resize Tool] Handle {entity.EntityType}");
@@ -89,18 +97,18 @@ public class ResizeTool : BaseTool
         }
 
         _handler = null;
-        if (_uiToolManager)
+        if (UITool)
         {
-            _uiToolManager.ResizeBound.gameObject.SetActive(false);   
+            UITool.ResizeBound.gameObject.SetActive(false);   
         }
     }
 
     private void OnObjectDeselected()
     {
         _handler = null;
-        if (_uiToolManager)
+        if (UITool)
         {
-            _uiToolManager.ResizeBound.gameObject.SetActive(false);
+            UITool.ResizeBound.gameObject.SetActive(false);
         }
     }
 
@@ -116,6 +124,7 @@ public class ResizeTool : BaseTool
             return;
         }
         _handler.Resize(direction, mousePosition);
+        SelectionGroup.Update();
         Physics2D.SyncTransforms();
     }
 }

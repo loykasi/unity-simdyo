@@ -1,19 +1,21 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class UIToolSelection : MonoBehaviour
 {
     [SerializeField] private RectTransform _selectionBorder;
+    [SerializeField] private RectTransform _container;
     [SerializeField] private UIToolButton[] _toolElements;
 
     private Dictionary<ToolType, UIToolButton> _toolElementTable = new();
-    // private Vector2 _selectionBorderOffset = new(- 10f, 10f);
 
     private void Awake()
     {
         InitToolButton();
         CreateToolElementTable();
+        LayoutRebuilder.ForceRebuildLayoutImmediate(_container);
     }
 
     private void OnEnable()
@@ -38,6 +40,7 @@ public class UIToolSelection : MonoBehaviour
                 _toolElementTable.Add(item.Type, item);
             }
         }
+
     }
 
     private void OnToolChanged()

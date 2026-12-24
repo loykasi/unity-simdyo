@@ -39,8 +39,15 @@ public class MenuController : MonoBehaviour
 
     private void OnObjectDeselected()
     {
-        _entityMenu.Close();
-        _sceneMenu.Open();
+        if (ObjectManager.Instance.SelectionGroup.Count > 0)
+        {
+            _entityMenu.Open();
+        }
+        else
+        {
+            _sceneMenu.Open();
+            _entityMenu.Close();   
+        }        
     }
 
 }

@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class MasterTool
 {
+    public bool IsEnabled;
     private ITool _tool;
 
     private Vector2 _pointerDownPosition;
@@ -13,18 +14,23 @@ public class MasterTool
 
     private const float DragThresholdSqr = 0.04f;
 
-    public void Subscribe()
+    public void Enable()
     {
-        InputManager.Instance.ClickEvent += OnLeftDown;
-        InputManager.Instance.ClickReleasedEvent += OnLeftUp;
-        InputManager.Instance.RightClickEvent += OnRightDown;
-        InputManager.Instance.RightClickReleasedEvent += OnRightUp;
-        InputManager.Instance.MouseMoveEvent += OnMove;
-        InputManager.Instance.ScrollEvent += OnScroll;
+        IsEnabled = true;
+        if (InputManager.Instance)
+        {
+            InputManager.Instance.ClickEvent += OnLeftDown;
+            InputManager.Instance.ClickReleasedEvent += OnLeftUp;
+            InputManager.Instance.RightClickEvent += OnRightDown;
+            InputManager.Instance.RightClickReleasedEvent += OnRightUp;
+            InputManager.Instance.MouseMoveEvent += OnMove;
+            InputManager.Instance.ScrollEvent += OnScroll;
+        }
     }
 
-    public void Unsubscribe()
+    public void Disable()
     {
+        IsEnabled = false;
         if (InputManager.Instance)
         {
             InputManager.Instance.ClickEvent -= OnLeftDown;
@@ -43,13 +49,16 @@ public class MasterTool
 
     public void Update()
     {
-        _zoom.Update();
-        _tool?.OnUpdate();
+        if (IsEnabled)
+        {
+            _zoom.Update();
+            _tool?.OnUpdate();   
+        }
     }
 
     private void OnLeftDown()
     {
-        if (ScreenInteractionUtils.IsOverUI())
+        if (UIManager.Instance.IsOverUI())
         {
             return;
         }
@@ -85,7 +94,7 @@ public class MasterTool
 
     private void OnRightDown()
     {
-        if (ScreenInteractionUtils.IsOverUI())
+        if (UIManager.Instance.IsOverUI())
         {
             return;
         }
@@ -136,7 +145,7 @@ public class MasterTool
 
     private void OnScroll(float delta)
     {
-        if (ScreenInteractionUtils.IsOverUI()) return;
+        if (UIManager.Instance.IsOverUI()) return;
         if (_tool?.OnScroll(delta) ?? false) return;
         _zoom.OnScroll(delta);
     }

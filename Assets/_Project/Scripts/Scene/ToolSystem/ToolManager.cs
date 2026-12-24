@@ -1,4 +1,4 @@
-using System.Collections;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
@@ -39,18 +39,55 @@ public class ToolManager : Singleton<ToolManager>
         base.Awake();
 
         CreateToolTable();
-        _masterTool.Subscribe();
+        _masterTool.Enable();
     }
 
-    private IEnumerator Start()
+    private void Start()
     {
-        yield return new WaitForEndOfFrame();
         SwitchTool(_defaultTool);
+
+        if (SceneManager.Instance)
+        {
+            SceneManager.Instance.OnSceneStart += OnSceneStart;
+            SceneManager.Instance.OnSceneStop += OnSceneStop;   
+        }
     }
 
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
-        _masterTool.Unsubscribe();
+        base.OnDestroy();
+        _masterTool.Disable();
+
+        if (SceneManager.Instance)
+        {
+            SceneManager.Instance.OnSceneStart -= OnSceneStart;
+            SceneManager.Instance.OnSceneStop -= OnSceneStop;
+        }
+    }
+
+    private void OnSceneStart()
+    {
+        switch (CameraManager.Instance.Type)
+        {
+            case CameraType.Free:
+                SwitchTool(ToolType.Pan);
+                break;
+            case CameraType.Game:
+                _masterTool.Disable();
+                break;
+        }
+    }
+
+    private void OnSceneStop()
+    {
+        switch (CameraManager.Instance.Type)
+        {
+            case CameraType.Free:
+                break;
+            case CameraType.Game:
+                _masterTool.Enable();
+                break;
+        }
     }
 
     private void CreateToolTable()
@@ -75,9 +112,9 @@ public class ToolManager : Singleton<ToolManager>
         
         _tool?.Disable();
         _tool = tool;
+        _tool.Enable();
         _masterTool.SetTool(_tool);
         CurrentTool = type;
-        _tool.Enable();
         OnToolChanged?.Invoke();
     }
 

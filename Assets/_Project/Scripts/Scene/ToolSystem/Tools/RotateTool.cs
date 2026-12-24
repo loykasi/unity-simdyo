@@ -12,16 +12,10 @@ public class RotateTool : BaseTool
     private Vector3 _startMouseDirection;
     private bool _isFirstRun = false;
 
-    private UIToolManager _uiToolManager;
-    private EntityGroup _selectionGroup => ObjectManager.Instance.SelectionGroup;
+    private float _snapRadius;
 
-    public override void Enable()
-    {
-        if (_uiToolManager == null)
-        {
-            _uiToolManager = UIManager.Instance.Get<UIToolManager>();
-        }
-    }
+    private UITool UITool => UIManager.Instance.UITool;
+    private EntityGroup SelectionGroup => ObjectManager.Instance.SelectionGroup;
 
     public override void Disable()
     {
@@ -32,15 +26,15 @@ public class RotateTool : BaseTool
         _onRotation = false;
         _isFirstRun = false;
 
-        if (_uiToolManager)
+        if (UITool)
         {
-            _uiToolManager._visualization.gameObject.SetActive(false);   
+            UITool._visualization.gameObject.SetActive(false);   
         }
     }
 
     public override bool OnPointerLeftDown(Vector2 position)
     {
-        if (_selectionGroup.Count == 0)
+        if (SelectionGroup.Count == 0)
         {
             return false;
         }
@@ -50,7 +44,7 @@ public class RotateTool : BaseTool
             return false;
         }
 
-        if (!_selectionGroup.Contains(onHoveredEntity))
+        if (!SelectionGroup.Contains(onHoveredEntity))
         {
             return false;
         }
@@ -80,29 +74,31 @@ public class RotateTool : BaseTool
         if (_onRotation)
         {
             Vector3 mouseWorldPosition = Utils.ToWorldPositon(screenPosition);
-            List<SceneEntity> entites = _selectionGroup.Entities;
+            List<SceneEntity> entites = SelectionGroup.Entities;
             
             if (_isFirstRun)
             {
                 int count = entites.Count;
                 _angles.Clear();
                 _directions.Clear();
-                _fromDirection = mouseWorldPosition - _selectionGroup.Center;
+                _fromDirection = mouseWorldPosition - SelectionGroup.Center;
                 for (int i = 0; i < count; i++)
                 {
-                    _directions.Add(entites[i].Position - _selectionGroup.Center);
+                    _directions.Add(entites[i].Position - SelectionGroup.Center);
                     _angles.Add(entites[i].Angle);
                 }
                 
-                EnableVisualization(_selectionGroup.Center, mouseWorldPosition);
+                EnableVisualization(SelectionGroup.Center, mouseWorldPosition);
                 _isFirstRun = false;
+
+                _snapRadius = GetSnapRadiusWorld();
             }
 
-            Vector3 toDirection = mouseWorldPosition - _selectionGroup.Center;
+            Vector3 toDirection = mouseWorldPosition - SelectionGroup.Center;
 
             float angle = Vector3.SignedAngle(_fromDirection, toDirection, Vector3.forward);
 
-            if (IsSnapping(mouseWorldPosition, _selectionGroup.Center))
+            if (IsSnapping(mouseWorldPosition, SelectionGroup.Center))
             {
                 angle = Mathf.Round(angle / 15f) * 15f;
             }
@@ -111,18 +107,18 @@ public class RotateTool : BaseTool
             {
                 Vector3 direction = Quaternion.AngleAxis(angle, Vector3.forward) * _directions[i];
 
-                entites[i].Position = _selectionGroup.Center + direction;
+                entites[i].Position = SelectionGroup.Center + direction;
                 entites[i].Angle = _angles[i] + angle;
             }
 
-            if (_uiToolManager)
+            if (UITool)
             {
-                UpdateUI(_selectionGroup.Center, mouseWorldPosition);   
+                UpdateUI(SelectionGroup.Center, mouseWorldPosition);   
             }
             
             Physics2D.SyncTransforms();
-            Debug.DrawRay(_selectionGroup.Center, _fromDirection, Color.red);
-            Debug.DrawRay(_selectionGroup.Center, toDirection, Color.blue);
+            Debug.DrawRay(SelectionGroup.Center, _fromDirection, Color.red);
+            Debug.DrawRay(SelectionGroup.Center, toDirection, Color.blue);
         }
     }
 
@@ -131,45 +127,51 @@ public class RotateTool : BaseTool
         _startMouseDirection = mousePosition - entityPosition;
         float angle = Mathf.Atan2(_startMouseDirection.y, _startMouseDirection.x) * Mathf.Rad2Deg + 90f;
         
-        if (_uiToolManager)
+        if (UITool)
         {
-            _uiToolManager._mouseRotateIndicator.rectTransform.rotation = Quaternion.Euler(0f, 0f, angle);
-            _uiToolManager._visualization.gameObject.SetActive(true);
-            UpdateUI(_selectionGroup.Center, mousePosition);
+            UITool._mouseRotateIndicator.rectTransform.rotation = Quaternion.Euler(0f, 0f, angle);
+            UITool._visualization.gameObject.SetActive(true);
+            UpdateUI(SelectionGroup.Center, mousePosition);
         }
     }
 
     public void DisableVisualization()
     {
-        if (_uiToolManager)
+        if (UITool)
         {
-            _uiToolManager._visualization.gameObject.SetActive(false);
+            UITool._visualization.gameObject.SetActive(false);
         }
     }
 
     public bool IsSnapping(Vector3 mousePosition, Vector3 entityPosition)
     {
         float centerToMouseSqrDist = (mousePosition - entityPosition).sqrMagnitude;
-        float radius = GetSnapRadiusWorld();
-        return centerToMouseSqrDist < radius * radius;
+        return centerToMouseSqrDist < _snapRadius * _snapRadius;
     }
 
     public float GetSnapRadiusWorld()
     {
-        Camera camera = CameraManager.Instance.EditorCamera;
+        Camera camera = CameraManager.Instance.Current;
         float scale = camera.orthographicSize * 2 / Screen.height * EngineManager.Instance.CanvasScale;
         return ToolManager.Instance.SnapRadius * scale;
+    }
+
+    public float WorldToUIRadius()
+    {
+        Camera camera = CameraManager.Instance.Current;
+        float scale = camera.orthographicSize * 2 / Screen.height * EngineManager.Instance.CanvasScale;
+        return _snapRadius / scale;
     }
 
     public void UpdateUI(Vector3 worldPosition, Vector3 mousePosition)
     {
         UpdateMouseRotateIndicator(worldPosition, mousePosition);
 
-        Camera camera = CameraManager.Instance.EditorCamera;
+        Camera camera = CameraManager.Instance.Current;
         Vector3 screenPoint = camera.WorldToScreenPoint(worldPosition);
 
-        _uiToolManager._visualization.position = screenPoint;
-        _uiToolManager._visualization.sizeDelta = ToolManager.Instance.SnapRadius * 2f * Vector2.one;
+        UITool._visualization.position = screenPoint;
+        UITool._visualization.sizeDelta = WorldToUIRadius() * 2f * Vector2.one;
     }
     
     private void UpdateMouseRotateIndicator(Vector3 worldPosition, Vector3 mousePosition)
@@ -182,16 +184,13 @@ public class RotateTool : BaseTool
             angle = Mathf.Round(angle / 15f) * 15f;
         }
 
-        // _mouseRotateImage.fillClockwise = angle < 0;
-        // _mouseRotateImage.fillAmount = Mathf.Abs(angle / 360f);
-
-        Camera camera = CameraManager.Instance.EditorCamera;
+        Camera camera = CameraManager.Instance.Current;
         Vector3 screenPoint = camera.WorldToScreenPoint(worldPosition);
         Vector3 mouseScreenPoint = camera.WorldToScreenPoint(mousePosition);
         float size = Vector3.Distance(mouseScreenPoint, screenPoint) * 2f / EngineManager.Instance.CanvasScale;
 
-        _uiToolManager._mouseRotateIndicator.material.SetFloat("_Percentage", Mathf.Abs(angle / 360f));
-        _uiToolManager._mouseRotateIndicator.material.SetFloat("_Flip", angle < 0 ? 1 : -1);
-        _uiToolManager._mouseRotateIndicator.rectTransform.sizeDelta = new Vector2(size, size);
+        UITool._mouseRotateIndicator.material.SetFloat("_Percentage", Mathf.Abs(angle / 360f));
+        UITool._mouseRotateIndicator.material.SetFloat("_Flip", angle < 0 ? 1 : -1);
+        UITool._mouseRotateIndicator.rectTransform.sizeDelta = new Vector2(size, size);
     }
 }

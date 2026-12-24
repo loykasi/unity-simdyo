@@ -50,8 +50,6 @@ public class PolygonEntity : MeshEntity
 
     [HideInInspector] public Vector2[] PolygonPoints;
 
-    [SerializeField] private PolygonCollider2D _interactionArea;
-
     private Vector3[] _temporaryPoints;
     private int _sdBakedSize = 128;
     private Texture2D _pointTexture;
@@ -81,7 +79,6 @@ public class PolygonEntity : MeshEntity
 
         PolygonPoints = points;
         _collider.SetPoints(PolygonPoints);
-        _interactionArea.points = PolygonPoints;
         UpdateBounds();
 
         BakeSDF(points);
@@ -224,7 +221,6 @@ public class PolygonEntity : MeshEntity
             UpdateBounds();
 
             _collider.SetPoints(PolygonPoints);
-            _interactionArea.points = PolygonPoints;
         }
     }
 
@@ -267,7 +263,6 @@ public class PolygonEntity : MeshEntity
             PolygonPoints[i] = new Vector2(x, y);
         }
         _collider.SetPoints(PolygonPoints);
-        _interactionArea.points = PolygonPoints;
 
         Mesh.Update();
         UpdateBounds();

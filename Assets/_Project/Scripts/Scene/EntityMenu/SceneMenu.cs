@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,7 +9,7 @@ public class SceneMenu : MonoBehaviour
     [SerializeField] private Image _bgButtonColor;
     [SerializeField] private MenuVectorInput _positionInput;
     [SerializeField] private MenuNumberInput _sizeInput;
-    [SerializeField] private SceneCameraArea _sceneCameraArea;
+    [SerializeField] private TMP_Dropdown _cameraTypeInput;
 
     public CameraSettings Settings => CameraManager.Instance.CameraSettings;
 
@@ -16,6 +19,17 @@ public class SceneMenu : MonoBehaviour
         _sizeInput.OnSubmit += OnSizeSubmit;
         
         UpdateMenu(Settings);
+
+        // populate camera type drop down
+        _cameraTypeInput.onValueChanged.AddListener(OnCameraTypeChanged);
+        var cameraTypes = Enum.GetNames(typeof(CameraType));
+        _cameraTypeInput.ClearOptions();
+        _cameraTypeInput.AddOptions(new List<string>(cameraTypes));
+    }
+
+    private void OnDestroy()
+    {
+        _cameraTypeInput.onValueChanged.RemoveListener(OnCameraTypeChanged);
     }
 
     public void Open()
@@ -56,16 +70,17 @@ public class SceneMenu : MonoBehaviour
     private void OnSizeSubmit(float value)
     {
         CameraManager.Instance.UpdateSize(value);
-
-        float height = Settings.Size * 2f;
-        float width = height * CameraManager.Instance.SceneCamera.aspect;
-        _sceneCameraArea.SetSize(new Vector2(width, height));
     }
 
     private void OnPositionSubmit(Vector3 value)
     {
         Vector3 cameraPosition = new(value.x, value.y);
         CameraManager.Instance.UpdatePosition(cameraPosition);
-        _sceneCameraArea.transform.position = cameraPosition;
+    }
+
+    private void OnCameraTypeChanged(int index)
+    {
+        CameraType type = (CameraType)index;
+        CameraManager.Instance.SetType(type);
     }
 }

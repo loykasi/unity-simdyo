@@ -88,7 +88,6 @@ public class BoxEntity : MeshEntity
         }
     }
 
-    [SerializeField] private BoxCollider2D _interactionBox;
     private BoxState _boxState;
 
     public void SetMesh(MeshWrapper meshWrapper, Material material, float width, float height)
@@ -102,7 +101,6 @@ public class BoxEntity : MeshEntity
         Renderer.sharedMaterial = Material;
 
         Material.SetVector(_sizeProperty, Size);
-        _interactionBox.size = Size;
         _collider.SetSize(Size);
         TextBox.Resize(Size);
     }
@@ -153,7 +151,6 @@ public class BoxEntity : MeshEntity
         Mesh.Update();
 
         Material.SetVector(_sizeProperty, Size);
-        _interactionBox.size = Size;
         _collider.SetSize(Size);
         TextBox.Resize(Size);
         OnPropertyUpdated?.Invoke();
